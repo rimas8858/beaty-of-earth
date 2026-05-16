@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Landshaft — Discover & Fly</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cpath fill='none' stroke='%235B6CF6' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' d='M10 50 L30 20 L45 35 L60 10 L90 50'/%3E%3Ccircle cx='35' cy='15' r='4' fill='%235B6CF6'/%3E%3C/svg%3E">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --accent: #5B6CF6;
+            --accent-2: #3ABDA8;
+            --accent-3: #E8855A;
+            --accent-4: #B06CF0;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: #0a0a0f;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+            color: #fff;
+        }
+
+        #star-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        header,
+        .main,
+        .globe-section,
+        .search-section,
+        .footer {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── HEADER ── */
+        header {
+            z-index: 10;
+            width: 100%;
+            backdrop-filter: blur(22px);
+            padding: 24px 40px;
+            border-bottom: 1px solid #a1a1a1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0px;
+            left: 0;
+        }
+
+        header .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+
+        header .logo::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 12px var(--accent);
+        }
+
+        header nav {
+            display: flex;
+            gap: 32px;
+        }
+
+        header nav a {
+            font-size: 13px;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.4);
+            text-decoration: none;
+            transition: color 0.2s;
+            letter-spacing: 0.02em;
+        }
+
+        header nav a:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* ── HERO ── */
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            margin-top: 20vh;
+            gap: 60px;
+            padding: 20px 60px 60px;
+            min-height: 85vh;
+        }
+
+        .slider-wrap {
+            position: relative;
+            width: 46vw;
+            flex-shrink: 0;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04);
+        }
+
+        .slides {
+            display: flex;
+            transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide {
+            min-width: 100%;
+            height: 52vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .slide-photo {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            transition: opacity 0.6s ease, transform 6s ease;
+            z-index: 1;
+            transform: scale(1.05);
+        }
+
+        .slide:hover .slide-photo {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .slide-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .slide-photo::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .slide-emoji {
+            font-size: 64px;
+            line-height: 1;
+            position: relative;
+            z-index: 2;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+            filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.3));
+        }
+
+        .slide:hover .slide-emoji {
+            transform: scale(0.75) translateY(-8px);
+            opacity: 0.5;
+        }
+
+        .slide-label {
+            font-size: 15px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+            letter-spacing: 0.04em;
+            position: relative;
+            z-index: 2;
+            text-transform: uppercase;
+        }
+
+        .s1 {
+            background: var(--accent);
+        }
+
+        .s2 {
+            background: var(--accent-2);
+        }
+
+        .s3 {
+            background: var(--accent-3);
+        }
+
+        .s4 {
+            background: var(--accent-4);
+        }
+
+        .btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s;
+            z-index: 10;
+            opacity: 0;
+        }
+
+        .slider-wrap:hover .btn {
+            opacity: 1;
+        }
+
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+            transform: translateY(-50%) scale(1.08);
+        }
+
+        .btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: #fff;
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .btn-prev {
+            left: 16px;
+        }
+
+        .btn-next {
+            right: 16px;
+        }
+
+        .dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 16px 0 14px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .dot {
+            height: 6px;
+            width: 6px;
+            border-radius: 99px;
+            background: rgba(255, 255, 255, 0.25);
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background 0.5s;
+            cursor: pointer;
+        }
+
+        .dot.active {
+            width: 24px;
+            background: rgba(255, 255, 255, 0.95);
+        }
+
+        .info {
+            flex: 1;
+            position: relative;
+            height: 52vh;
+        }
+
+        .info-slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 20px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            pointer-events: none;
+        }
+
+        .info-slide.active {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .info-slide .tag {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .info-slide h2 {
+            font-size: clamp(26px, 2.8vw, 38px);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+        }
+
+        .info-slide p {
+            font-size: 14.5px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.4);
+            max-width: 360px;
+        }
+
+        .ticket-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 12px 22px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 0.5px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            width: fit-content;
+            transition: all 0.25s;
+            backdrop-filter: blur(4px);
+        }
+
+        .ticket-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .ticket-btn svg {
+            width: 15px;
+            height: 15px;
+            stroke: #fff;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .ticket-btn .price {
+            margin-left: 6px;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.35);
+            font-weight: 400;
+        }
+
+        /* ── FLIGHT SEARCH SECTION ── */
+        .search-section {
+            width: 100%;
+            padding: 100px 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 50px;
+            position: relative;
+        }
+
+        .search-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .search-header {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 500px;
+        }
+
+        .search-header .eyebrow {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .search-header h2 {
+            font-size: clamp(28px, 3vw, 44px);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+        }
+
+        .search-header p {
+            font-size: 15px;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        .search-card {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 32px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        .search-form {
+            display: grid;
+            grid-template-columns: 1.2fr 1.2fr 0.9fr 0.9fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .field-group label {
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding-left: 4px;
+        }
+
+        .field-group input,
+        .field-group select {
+            height: 52px;
+            padding: 0 16px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 500;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .field-group input::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .field-group input:focus,
+        .field-group select:focus {
+            border-color: rgba(91, 108, 246, 0.5);
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 0 3px rgba(91, 108, 246, 0.1);
+        }
+
+        .field-group select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.3)' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 36px;
+        }
+
+        .field-group select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .swap-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.04);
+            color: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            margin-bottom: 6px;
+        }
+
+        .swap-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transform: rotate(180deg);
+        }
+
+        .swap-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .search-btn {
+            height: 52px;
+            padding: 0 28px;
+            border-radius: 14px;
+            border: none;
+            background: var(--accent);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.25s;
+            white-space: nowrap;
+            box-shadow: 0 4px 20px rgba(91, 108, 246, 0.3);
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(91, 108, 246, 0.45);
+            background: #6b7cf7;
+        }
+
+        .search-btn:active {
+            transform: translateY(0);
+        }
+
+        .search-btn svg {
+            width: 16px;
+            height: 16px;
+            stroke: #fff;
+            fill: none;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .search-results {
+            margin-top: 24px;
+            display: none;
+        }
+
+        .search-results.active {
+            display: block;
+            animation: fadeUp 0.5s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .result-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.12);
+            transform: translateX(4px);
+        }
+
+        .result-route {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .result-route .code {
+            font-size: 18px;
+            font-weight: 700;
+            color: #fff;
+            min-width: 50px;
+        }
+
+        .result-route .arrow {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 13px;
+        }
+
+        .result-route .details {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.3);
+            margin-top: 2px;
+        }
+
+        .result-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--accent-2);
+        }
+
+        .result-price span {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.3);
+            font-weight: 500;
+            margin-left: 4px;
+        }
+
+        /* ── GLOBE SECTION ── */
+        .globe-section {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 80px;
+            padding: 80px 60px;
+            position: relative;
+        }
+
+        .globe-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .globe-text {
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .globe-text .eyebrow {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.25);
+        }
+
+        .globe-text h2 {
+            font-size: clamp(32px, 3.5vw, 52px);
+            font-weight: 700;
+            color: #fff;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+        }
+
+        .globe-text h2 em {
+            font-style: normal;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        .globe-text p {
+            font-size: 15px;
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .globe-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 26px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 0.5px solid rgba(255, 255, 255, 0.12);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            width: fit-content;
+            transition: all 0.25s;
+        }
+
+        .globe-cta:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.25);
+            transform: translateY(-2px);
+        }
+
+        .globe-cta svg {
+            width: 15px;
+            height: 15px;
+            stroke: #fff;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        #globeCanvas {
+            display: block;
+            border-radius: 50%;
+            flex-shrink: 0;
+            filter: drop-shadow(0 0 60px rgba(60, 120, 255, 0.2));
+        }
+
+        /* ── FOOTER ── */
+        .footer {
+            width: 100%;
+            padding: 40px 60px;
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer span {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .footer a {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.3);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer a:hover {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0f;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1100px) {
+            .main {
+                flex-direction: column;
+                padding: 20px 30px 60px;
+            }
+
+            .slider-wrap {
+                width: 100%;
+                max-width: 600px;
+            }
+
+            .info {
+                height: auto;
+                min-height: 300px;
+                width: 100%;
+                max-width: 600px;
+            }
+
+            .search-form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .search-btn {
+                grid-column: 1 / -1;
+                justify-content: center;
+            }
+
+            .globe-section {
+                flex-direction: column-reverse;
+                gap: 50px;
+                text-align: center;
+            }
+
+            .globe-text {
+                align-items: center;
+            }
+        }
+
+        @media (max-width: 600px) {
+            header nav {
+                display: none;
+            }
+
+            .search-form {
+                grid-template-columns: 1fr;
+            }
+
+            .swap-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <canvas id="star-bg"></canvas>
+
+    <header>
+        <div class="logo">Landshaft</div>
+        <nav>
+            <a href="#explore">Explore</a>
+            <a href="#search">Search Flights</a>
+            <a href="#globe">The World</a>
+        </nav>
+    </header>
+
+    <!-- ── HERO ── -->
+    <div class="main" id="explore">
+
+        <div class="slider-wrap">
+            <div class="slides" id="slides">
+
+                <div class="slide s1">
+                    <div class="slide-photo">
+                        <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=900&q=80"
+                            alt="Himalayas">
+                    </div>
+                    <div class="slide-emoji">🏔️</div>
+                    <div class="slide-label">Mountains</div>
+                </div>
+
+                <div class="slide s2">
+                    <div class="slide-photo">
+                        <img src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=900&q=80" alt="Ocean">
+                    </div>
+                    <div class="slide-emoji">🌊</div>
+                    <div class="slide-label">Ocean</div>
+                </div>
+
+                <div class="slide s3">
+                    <div class="slide-photo">
+                        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900&q=80" alt="Sunset">
+                    </div>
+                    <div class="slide-emoji">🌅</div>
+                    <div class="slide-label">Sunset</div>
+                </div>
+
+                <div class="slide s4">
+                    <div class="slide-photo">
+                        <img src="https://images.unsplash.com/photo-1522383225653-ed111181a951?w=900&q=80"
+                            alt="Japan Spring">
+                    </div>
+                    <div class="slide-emoji">🌸</div>
+                    <div class="slide-label">Spring</div>
+                </div>
+
+            </div>
+
+            <button class="btn btn-prev" id="prev">
+                <svg viewBox="0 0 24 24">
+                    <polyline points="15 18 9 12 15 6" />
+                </svg>
+            </button>
+            <button class="btn btn-next" id="next">
+                <svg viewBox="0 0 24 24">
+                    <polyline points="9 18 15 12 9 6" />
+                </svg>
+            </button>
+
+            <div class="dots" id="dots"></div>
+        </div>
+
+        <div class="info" id="info">
+
+            <div class="info-slide active">
+                <span class="tag">Mountains</span>
+                <h2>Where the air<br>runs out of words</h2>
+                <p>Standing at altitude, surrounded by silence and stone, you realize how small you are — and how
+                    freeing that feels. The Himalayas, the Alps, the Andes. Each range a world of its own.</p>
+                <a class="ticket-btn" href="https://www.aviasales.ru/search/MOW0901KTM1" target="_blank">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.18 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+                    </svg>
+                    Find flights to Nepal
+                    <span class="price">from $320</span>
+                </a>
+            </div>
+
+            <div class="info-slide">
+                <span class="tag">Ocean</span>
+                <h2>The sea never<br>stops moving</h2>
+                <p>Covering over 70% of our planet, the ocean is the Earth's heartbeat. From the calm turquoise bays of
+                    the Maldives to the wild Atlantic swells — water in every mood imaginable.</p>
+                <a class="ticket-btn" href="https://www.aviasales.ru/search/MOW0901MLE1" target="_blank">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.18 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+                    </svg>
+                    Find flights to Maldives
+                    <span class="price">from $480</span>
+                </a>
+            </div>
+
+            <div class="info-slide">
+                <span class="tag">Sunset</span>
+                <h2>Two minutes<br>that change everything</h2>
+                <p>No sunset is ever the same. The sky turns to fire for just a moment — orange, red, violet — and then
+                    it's gone. Santorini, the Sahara, the Pacific coast. Always worth stopping for.</p>
+                <a class="ticket-btn" href="https://www.aviasales.ru/search/MOW0901ATH1" target="_blank">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.18 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+                    </svg>
+                    Find flights to Santorini
+                    <span class="price">from $260</span>
+                </a>
+            </div>
+
+            <div class="info-slide">
+                <span class="tag">Spring</span>
+                <h2>The best spring<br>is in Japan</h2>
+                <p>Every April, cherry blossoms blanket the streets of Kyoto and Tokyo in soft pink. A fleeting moment —
+                    just two weeks — where the whole country pauses to appreciate beauty in its most temporary form.</p>
+                <a class="ticket-btn" href="https://www.aviasales.ru/search/MOW0901TYO1" target="_blank">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.18 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+                    </svg>
+                    Find flights to Tokyo
+                    <span class="price">from $390</span>
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ── FLIGHT SEARCH SECTION ── -->
+    <section class="search-section" id="search">
+
+        <div class="search-header">
+            <span class="eyebrow">Live Search</span>
+            <h2>Find your next flight</h2>
+            <p>Search across hundreds of airlines and routes. We redirect you to Aviasales for the best real-time
+                prices.</p>
+        </div>
+
+        <div class="search-card">
+            <form class="search-form" id="flightForm" onsubmit="return handleSearch(event)">
+                <div class="field-group">
+                    <label>From</label>
+                    <input type="text" id="fromInput" placeholder="Moscow (MOW)" value="Moscow" required
+                        list="citiesList">
+                </div>
+
+                <button type="button" class="swap-btn" onclick="swapCities()" title="Swap cities">
+                    <svg viewBox="0 0 24 24">
+                        <polyline points="17 1 21 5 17 9" />
+                        <path d="M3 11V9a4 4 0 014-4h14" />
+                        <polyline points="7 23 3 19 7 15" />
+                        <path d="M21 13v2a4 4 0 01-4 4H3" />
+                    </svg>
+                </button>
+
+                <div class="field-group">
+                    <label>To</label>
+                    <input type="text" id="toInput" placeholder="Tokyo (TYO)" value="Tokyo" required list="citiesList">
+                </div>
+
+                <div class="field-group">
+                    <label>When</label>
+                    <input type="date" id="dateInput" required>
+                </div>
+
+                <div class="field-group">
+                    <label>Passengers</label>
+                    <select id="paxInput">
+                        <option value="1">1 Passenger</option>
+                        <option value="2">2 Passengers</option>
+                        <option value="3">3 Passengers</option>
+                        <option value="4">4 Passengers</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="search-btn">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    Search
+                </button>
+            </form>
+
+            <datalist id="citiesList">
+                <option value="Moscow">MOW</option>
+                <option value="London">LON</option>
+                <option value="Paris">PAR</option>
+                <option value="Tokyo">TYO</option>
+                <option value="New York">NYC</option>
+                <option value="Dubai">DXB</option>
+                <option value="Singapore">SIN</option>
+                <option value="Bangkok">BKK</option>
+                <option value="Istanbul">IST</option>
+                <option value="Rome">ROM</option>
+                <option value="Barcelona">BCN</option>
+                <option value="Amsterdam">AMS</option>
+                <option value="Berlin">BER</option>
+                <option value="Madrid">MAD</option>
+                <option value="Lisbon">LIS</option>
+                <option value="Vienna">VIE</option>
+                <option value="Prague">PRG</option>
+                <option value="Budapest">BUD</option>
+                <option value="Athens">ATH</option>
+                <option value="Santorini">JTR</option>
+                <option value="Maldives">MLE</option>
+                <option value="Kathmandu">KTM</option>
+                <option value="Kyoto">UKY</option>
+                <option value="Seoul">SEL</option>
+                <option value="Hong Kong">HKG</option>
+                <option value="Sydney">SYD</option>
+                <option value="Los Angeles">LAX</option>
+                <option value="San Francisco">SFO</option>
+                <option value="Miami">MIA</option>
+                <option value="Cape Town">CPT</option>
+            </datalist>
+
+            <div class="search-results" id="searchResults"></div>
+        </div>
+
+    </section>
+
+    <!-- ── GLOBE SECTION ── -->
+    <section class="globe-section" id="globe">
+
+        <div class="globe-text">
+            <span class="eyebrow">The world is waiting</span>
+            <h2>That could be<br>you out there —<br><em>if you book.</em></h2>
+            <p>Somewhere right now, a plane is crossing an ocean, a train is winding through mountains, and someone is
+                watching a sunset they'll never forget. The only difference between them and you is a ticket.</p>
+            <a class="globe-cta" href="https://www.aviasales.ru" target="_blank">
+                <svg viewBox="0 0 24 24">
+                    <path
+                        d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81 19.79 19.79 0 01.22 1.18 2 2 0 012.22 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+                </svg>
+                Search flights on Aviasales
+            </a>
+        </div>
+
+        <canvas id="globeCanvas"></canvas>
+
+    </section>
+
+    <footer class="footer">
+        <span>Landshaft — Beauty of Earth</span>
+        <a href="https://www.aviasales.ru" target="_blank">Powered by Aviasales</a>
+    </footer>
+
+    <script>
+        // ── STAR BACKGROUND ──
+        const starCanvas = document.getElementById('star-bg');
+        const sc = starCanvas.getContext('2d');
+
+        function resizeStars() {
+            starCanvas.width = window.innerWidth;
+            starCanvas.height = window.innerHeight;
+        }
+        resizeStars();
+        window.addEventListener('resize', resizeStars);
+
+        const STAR_COUNT = 320;
+        const stars = Array.from({ length: STAR_COUNT }, () => ({
+            x: Math.random(), y: Math.random(),
+            r: Math.random() * 1.4 + 0.2,
+            base: Math.random() * 0.6 + 0.2,
+            speed: Math.random() * 0.4 + 0.1,
+            offset: Math.random() * Math.PI * 2,
+        }));
+
+        const brightStars = Array.from({ length: 22 }, () => ({
+            x: Math.random(), y: Math.random(),
+            r: Math.random() * 1.8 + 1.2,
+            base: Math.random() * 0.5 + 0.5,
+            speed: Math.random() * 0.2 + 0.05,
+            offset: Math.random() * Math.PI * 2,
+        }));
+
+        let st = 0;
+        function animateStars() {
+            sc.clearRect(0, 0, starCanvas.width, starCanvas.height);
+            st += 0.012;
+            const W = starCanvas.width, H = starCanvas.height;
+
+            [...stars, ...brightStars].forEach(s => {
+                const alpha = s.base + Math.sin(st * s.speed + s.offset) * 0.25;
+                sc.beginPath();
+                sc.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+                sc.fillStyle = `rgba(255,255,255,${Math.min(1, alpha)})`;
+                sc.fill();
+            });
+
+            requestAnimationFrame(animateStars);
+        }
+        animateStars();
+
+        // ── SLIDER ──
+        let cur = 0;
+        const slides = document.getElementById('slides');
+        const dotsEl = document.getElementById('dots');
+        const infoSlides = document.querySelectorAll('.info-slide');
+        const n = slides.children.length;
+
+        for (let i = 0; i < n; i++) {
+            const d = document.createElement('div');
+            d.className = 'dot' + (i === 0 ? ' active' : '');
+            d.onclick = () => goTo(i);
+            dotsEl.appendChild(d);
+        }
+
+        function go(dir) {
+            cur = (cur + dir + n) % n;
+            updateSlider();
+        }
+
+        function goTo(idx) {
+            cur = idx;
+            updateSlider();
+        }
+
+        function updateSlider() {
+            slides.style.transform = `translateX(-${cur * 100}%)`;
+            dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === cur));
+            infoSlides.forEach((s, i) => s.classList.toggle('active', i === cur));
+        }
+
+        document.getElementById('prev').onclick = () => go(-1);
+        document.getElementById('next').onclick = () => go(1);
+
+        // Auto-play
+        let autoPlay = setInterval(() => go(1), 5000);
+        document.querySelector('.slider-wrap').addEventListener('mouseenter', () => clearInterval(autoPlay));
+        document.querySelector('.slider-wrap').addEventListener('mouseleave', () => autoPlay = setInterval(() => go(1), 5000));
+
+        // ── FLIGHT SEARCH ──
+        const cityCodes = {
+            'Moscow': 'MOW', 'London': 'LON', 'Paris': 'PAR', 'Tokyo': 'TYO',
+            'New York': 'NYC', 'Dubai': 'DXB', 'Singapore': 'SIN', 'Bangkok': 'BKK',
+            'Istanbul': 'IST', 'Rome': 'ROM', 'Barcelona': 'BCN', 'Amsterdam': 'AMS',
+            'Berlin': 'BER', 'Madrid': 'MAD', 'Lisbon': 'LIS', 'Vienna': 'VIE',
+            'Prague': 'PRG', 'Budapest': 'BUD', 'Athens': 'ATH', 'Santorini': 'JTR',
+            'Maldives': 'MLE', 'Kathmandu': 'KTM', 'Kyoto': 'UKY', 'Seoul': 'SEL',
+            'Hong Kong': 'HKG', 'Sydney': 'SYD', 'Los Angeles': 'LAX', 'San Francisco': 'SFO',
+            'Miami': 'MIA', 'Cape Town': 'CPT'
+        };
+
+        // Set default date to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 14);
+        document.getElementById('dateInput').value = tomorrow.toISOString().split('T')[0];
+
+        function swapCities() {
+            const from = document.getElementById('fromInput');
+            const to = document.getElementById('toInput');
+            [from.value, to.value] = [to.value, from.value];
+        }
+
+        function handleSearch(e) {
+            e.preventDefault();
+            const from = document.getElementById('fromInput').value.trim();
+            const to = document.getElementById('toInput').value.trim();
+            const date = document.getElementById('dateInput').value;
+            const pax = document.getElementById('paxInput').value;
+
+            const fromCode = cityCodes[from] || from.substring(0, 3).toUpperCase();
+            const toCode = cityCodes[to] || to.substring(0, 3).toUpperCase();
+            const dateStr = date.replace(/-/g, '').substring(2); // YYMMDD
+
+            // Build Aviasales search URL
+            const searchUrl = `https://www.aviasales.ru/search/${fromCode}${dateStr}${toCode}${pax}`;
+
+            // Show simulated results
+            const resultsDiv = document.getElementById('searchResults');
+            resultsDiv.innerHTML = `
+                <a href="${searchUrl}" target="_blank" class="result-item">
+                    <div class="result-route">
+                        <div>
+                            <div class="code">${fromCode}</div>
+                            <div class="details">${from}</div>
+                        </div>
+                        <div class="arrow">→</div>
+                        <div>
+                            <div class="code">${toCode}</div>
+                            <div class="details">${to}</div>
+                        </div>
+                    </div>
+                    <div class="result-price">Open Aviasales <span>for live prices</span></div>
+                </a>
+                <div style="text-align:center; margin-top:16px; font-size:12px; color:rgba(255,255,255,0.2);">
+                    Redirecting to Aviasales for real-time availability and pricing
+                </div>
+            `;
+            resultsDiv.classList.add('active');
+
+            // Smooth scroll to results
+            resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            return false;
+        }
+
+        // ── GLOBE ──
+        const gc = document.getElementById('globeCanvas');
+        const ctx = gc.getContext('2d');
+        const S = 420;
+        gc.width = S;
+        gc.height = S;
+        const cx = S / 2, cy = S / 2, R = 175;
+        let rot = 0;
+
+        const landPolys = [
+            [[-2.7, .78], [-2.4, .72], [-2.0, .68], [-1.7, .72], [-1.4, .65], [-1.2, .6], [-1.1, .52], [-1.3, .48], [-1.5, .42], [-1.6, .35], [-1.5, .25], [-1.35, .2], [-1.2, .18], [-1.1, .22], [-1.0, .28], [-0.9, .35], [-0.85, .42], [-0.9, .5], [-1.0, .55], [-1.1, .6], [-1.3, .55], [-1.5, .5], [-1.7, .55], [-1.9, .6], [-2.1, .65], [-2.4, .68], [-2.7, .78]],
+            [[-1.2, .92], [-0.9, .88], [-0.7, .9], [-0.8, .95], [-1.0, .97], [-1.2, .92]],
+            [[-1.1, .18], [-0.9, .15], [-0.75, .05], [-0.7, -.1], [-0.75, -.25], [-0.85, -.4], [-1.0, -.55], [-1.1, -.6], [-1.2, -.5], [-1.25, -.35], [-1.2, -.2], [-1.15, -.05], [-1.1, .18]],
+            [[0.18, .72], [0.28, .68], [0.4, .65], [0.5, .68], [0.45, .72], [0.35, .75], [0.22, .73], [0.18, .72]],
+            [[0.22, .75], [0.3, .8], [0.38, .85], [0.28, .82], [0.18, .78], [0.22, .75]],
+            [[0.18, .35], [0.35, .38], [0.55, .3], [0.6, .15], [0.55, -.0], [0.5, -.15], [0.4, -.35], [0.25, -.45], [0.1, -.42], [0.05, -.25], [0.08, -.1], [0.1, .05], [0.05, .2], [0.1, .35], [0.18, .35]],
+            [[0.18, .72], [0.5, .68], [0.8, .65], [1.1, .6], [1.4, .55], [1.7, .5], [2.0, .48], [2.2, .52], [2.4, .5], [2.6, .45], [2.7, .4], [2.6, .35], [2.4, .3], [2.2, .28], [2.0, .3], [1.8, .25], [1.6, .2], [1.4, .18], [1.2, .2], [1.0, .25], [0.8, .3], [0.6, .35], [0.4, .4], [0.25, .45], [0.15, .5], [0.12, .6], [0.18, .72]],
+            [[1.2, .32], [1.35, .28], [1.45, .2], [1.4, .1], [1.3, .05], [1.15, .1], [1.1, .2], [1.2, .32]],
+            [[1.8, .2], [1.95, .15], [2.1, .1], [2.2, .05], [2.1, -.0], [1.95, .05], [1.8, .1], [1.8, .2]],
+            [[2.4, .5], [2.5, .48], [2.52, .42], [2.45, .4], [2.38, .45], [2.4, .5]],
+            [[2.2, -.2], [2.4, -.18], [2.55, -.25], [2.6, -.38], [2.5, -.5], [2.3, -.55], [2.1, -.5], [2.0, -.38], [2.05, -.28], [2.2, -.2]],
+            [[-3.14, -.82], [-2.0, -.78], [-1.0, -.8], [0, -.78], [1.0, -.8], [2.0, -.78], [3.14, -.82], [3.14, -.95], [-3.14, -.95]],
+        ];
+
+        function project(lon, lat) {
+            const x = Math.cos(lat) * Math.cos(lon);
+            const y = Math.cos(lat) * Math.sin(lon);
+            const z = Math.sin(lat);
+            const tilt = 0.4;
+            const y2 = y * Math.cos(tilt) - z * Math.sin(tilt);
+            const z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
+            return { sx: cx + R * x, sy: cy - R * y2, vis: z2 };
+        }
+
+        function drawGlobe() {
+            const ocean = ctx.createRadialGradient(cx - R * .35, cy - R * .35, R * .05, cx, cy, R);
+            ocean.addColorStop(0, '#1a5280');
+            ocean.addColorStop(0.5, '#0d3557');
+            ocean.addColorStop(1, '#071e33');
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.fillStyle = ocean;
+            ctx.fill();
+        }
+
+        function drawGrid() {
+            for (let latD = -60; latD <= 60; latD += 30) {
+                const lat = latD * Math.PI / 180;
+                ctx.beginPath();
+                let first = true;
+                for (let lonD = -180; lonD <= 180; lonD += 2) {
+                    const lon = (lonD * Math.PI / 180) + rot;
+                    const p = project(lon, lat);
+                    if (p.vis < 0) { first = true; continue; }
+                    first ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy);
+                    first = false;
+                }
+                ctx.strokeStyle = 'rgba(100,180,255,0.07)';
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+            }
+            for (let lonD = 0; lonD < 360; lonD += 30) {
+                const lonBase = lonD * Math.PI / 180;
+                ctx.beginPath();
+                let first = true;
+                for (let latD = -90; latD <= 90; latD += 2) {
+                    const lat = latD * Math.PI / 180;
+                    const lon = lonBase + rot;
+                    const p = project(lon, lat);
+                    if (p.vis < 0) { first = true; continue; }
+                    first ? ctx.moveTo(p.sx, p.sy) : ctx.lineTo(p.sx, p.sy);
+                    first = false;
+                }
+                ctx.strokeStyle = 'rgba(100,180,255,0.07)';
+                ctx.lineWidth = 0.5;
+                ctx.stroke();
+            }
+        }
+
+        function drawLand() {
+            landPolys.forEach(poly => {
+                ctx.beginPath();
+                let started = false, allHidden = true;
+                poly.forEach(([lonN, latN]) => {
+                    const lon = lonN * Math.PI / 3 + rot;
+                    const lat = latN * Math.PI / 2.05;
+                    const p = project(lon, lat);
+                    if (p.vis < -0.1) { started = false; return; }
+                    allHidden = false;
+                    started ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy);
+                    started = true;
+                });
+                if (!allHidden) {
+                    ctx.closePath();
+                    ctx.fillStyle = '#2d6e3e';
+                    ctx.fill();
+                    ctx.strokeStyle = '#3d8f52';
+                    ctx.lineWidth = 0.6;
+                    ctx.stroke();
+                }
+            });
+        }
+
+        function drawClouds() {
+            [{ lon: 0.5, lat: 0.25, r: 28 }, { lon: 2.2, lat: 0.1, r: 22 }, { lon: -0.8, lat: 0.4, r: 20 }, { lon: 1.5, lat: -0.15, r: 18 }, { lon: -1.8, lat: 0.55, r: 24 }]
+                .forEach(({ lon, lat, r }) => {
+                    const p = project(lon + rot * 1.1, lat);
+                    if (p.vis < 0.1) return;
+                    const alpha = Math.min(1, p.vis * 2) * 0.3;
+                    const cg = ctx.createRadialGradient(p.sx, p.sy, 0, p.sx, p.sy, r);
+                    cg.addColorStop(0, `rgba(255,255,255,${alpha})`);
+                    cg.addColorStop(1, 'rgba(255,255,255,0)');
+                    ctx.beginPath();
+                    ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+                    ctx.fillStyle = cg;
+                    ctx.fill();
+                });
+        }
+
+        function drawAtmosphere() {
+            const atmo = ctx.createRadialGradient(cx, cy, R - 4, cx, cy, R + 22);
+            atmo.addColorStop(0, 'rgba(80,160,255,0.18)');
+            atmo.addColorStop(0.5, 'rgba(60,120,255,0.08)');
+            atmo.addColorStop(1, 'rgba(20,60,200,0)');
+            ctx.beginPath();
+            ctx.arc(cx, cy, R + 22, 0, Math.PI * 2);
+            ctx.fillStyle = atmo;
+            ctx.fill();
+
+            const spec = ctx.createRadialGradient(cx - R * .38, cy - R * .38, 0, cx - R * .2, cy - R * .2, R * .75);
+            spec.addColorStop(0, 'rgba(255,255,255,0.13)');
+            spec.addColorStop(0.4, 'rgba(255,255,255,0.03)');
+            spec.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.fillStyle = spec;
+            ctx.fill();
+
+            const dark = ctx.createRadialGradient(cx + R * .3, cy + R * .3, R * .2, cx, cy, R);
+            dark.addColorStop(0.6, 'rgba(0,0,0,0)');
+            dark.addColorStop(1, 'rgba(0,5,20,0.55)');
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, Math.PI * 2);
+            ctx.fillStyle = dark;
+            ctx.fill();
+        }
+
+        function drawOrbitRing() {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(1.0, 0.35);
+            ctx.beginPath();
+            ctx.arc(0, 0, R + 45, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([5, 8]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+        }
+
+        function drawPlane(t) {
+            const orbitR = R + 45;
+            const px = cx + orbitR * Math.cos(t);
+            const py = cy + orbitR * 0.35 * Math.sin(t);
+            const dx = -orbitR * Math.sin(t);
+            const dy = orbitR * 0.35 * Math.cos(t);
+            const heading = Math.atan2(dy, dx);
+
+            for (let i = 35; i >= 0; i--) {
+                const tt = t - i * 0.035;
+                const tx = cx + orbitR * Math.cos(tt);
+                const ty = cy + orbitR * 0.35 * Math.sin(tt);
+                const nt = t - (i - 1) * 0.035;
+                const nx = cx + orbitR * Math.cos(nt);
+                const ny = cy + orbitR * 0.35 * Math.sin(nt);
+                ctx.beginPath();
+                ctx.moveTo(tx, ty);
+                ctx.lineTo(nx, ny);
+                ctx.strokeStyle = `rgba(220,235,255,${(1 - i / 35) * 0.18})`;
+                ctx.lineWidth = (1 - i / 35) * 3;
+                ctx.stroke();
+            }
+
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(heading);
+            const s = 1.1;
+
+            ctx.beginPath(); ctx.ellipse(2, 3, 13 * s, 3 * s, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fill();
+            ctx.beginPath(); ctx.moveTo(1 * s, -1 * s); ctx.lineTo(-5 * s, -14 * s); ctx.lineTo(-10 * s, -12 * s); ctx.lineTo(-5 * s, -1 * s); ctx.closePath(); ctx.fillStyle = '#c8d4e8'; ctx.fill();
+            ctx.beginPath(); ctx.moveTo(1 * s, 1 * s); ctx.lineTo(-5 * s, 14 * s); ctx.lineTo(-10 * s, 12 * s); ctx.lineTo(-5 * s, 1 * s); ctx.closePath(); ctx.fillStyle = '#c8d4e8'; ctx.fill();
+
+            ctx.beginPath(); ctx.ellipse(0, 0, 15 * s, 3.5 * s, 0, 0, Math.PI * 2);
+            const bg = ctx.createLinearGradient(-15 * s, -3.5 * s, -15 * s, 3.5 * s);
+            bg.addColorStop(0, '#f0f4ff'); bg.addColorStop(0.5, '#d8e0f0'); bg.addColorStop(1, '#a8b4c8');
+            ctx.fillStyle = bg; ctx.fill();
+
+            ctx.beginPath(); ctx.ellipse(14 * s, 0, 5 * s, 2.5 * s, 0, 0, Math.PI * 2); ctx.fillStyle = '#e8eeff'; ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-11 * s, 0); ctx.lineTo(-16 * s, -9 * s); ctx.lineTo(-13 * s, -1 * s); ctx.closePath(); ctx.fillStyle = '#b0bccc'; ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-10 * s, -0.5 * s); ctx.lineTo(-15 * s, -6 * s); ctx.lineTo(-17 * s, -5 * s); ctx.lineTo(-11 * s, -0.5 * s); ctx.closePath(); ctx.fillStyle = '#b8c4d4'; ctx.fill();
+            ctx.beginPath(); ctx.moveTo(-10 * s, 0.5 * s); ctx.lineTo(-15 * s, 6 * s); ctx.lineTo(-17 * s, 5 * s); ctx.lineTo(-11 * s, 0.5 * s); ctx.closePath(); ctx.fillStyle = '#b8c4d4'; ctx.fill();
+
+            for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.ellipse(6 * s - i * 3.2 * s, -1.8 * s, 1.1 * s, 1.5 * s, 0, 0, Math.PI * 2); ctx.fillStyle = 'rgba(160,210,255,0.85)'; ctx.fill(); }
+            [-6 * s, 6 * s].forEach(ey => { ctx.beginPath(); ctx.ellipse(-2 * s, ey, 5 * s, 1.8 * s, 0, 0, Math.PI * 2); ctx.fillStyle = '#8899aa'; ctx.fill(); ctx.beginPath(); ctx.ellipse(-2 * s, ey, 3 * s, 1.4 * s, 0, 0, Math.PI * 2); ctx.fillStyle = '#445566'; ctx.fill(); });
+            ctx.beginPath(); ctx.rect(-10 * s, -0.6 * s, 22 * s, 1.2 * s); ctx.fillStyle = 'rgba(80,130,220,0.4)'; ctx.fill();
+
+            ctx.restore();
+        }
+
+        function frame() {
+            ctx.clearRect(0, 0, S, S);
+            drawOrbitRing();
+            drawGlobe();
+            drawGrid();
+            drawLand();
+            drawClouds();
+            drawAtmosphere();
+            drawPlane(rot * 2.8);
+            rot += 0.006;
+            requestAnimationFrame(frame);
+        }
+
+        frame();
+    </script>
+
+</body>
+
+</html>
